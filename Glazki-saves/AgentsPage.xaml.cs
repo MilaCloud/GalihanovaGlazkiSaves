@@ -20,6 +20,12 @@ namespace Glazki_saves
     /// </summary>
     public partial class AgentsPage : Page
     {
+        int CountRecords;
+        int CountPage;
+        int PageIndex = 0;
+
+        List<Agent> CurrentPageList = new List<Agent>();
+        List<Agent> TableList;
         public AgentsPage()
         {
             InitializeComponent();
@@ -27,12 +33,13 @@ namespace Glazki_saves
             AgentListView.ItemsSource = currentAgent;
             CBSort.SelectedIndex = 0;
             CBTypes.SelectedIndex = 0;
+            UpdateAgents();
         }
 
        private void UpdateAgents()
         {
             var currentAgent = GalihanovaEyesEntities.GetContext().Agent.ToList();
-            
+           
             // Фильтрация по типу агента
             if (CBTypes.SelectedIndex > 0)
             {
@@ -81,9 +88,91 @@ namespace Glazki_saves
             .ToList();
             
             AgentListView.ItemsSource = currentAgent;
-
+            TableList = currentAgent;
+            ChangePage(0, 0);
         }
 
+       
+        private void ChangePage(int direction, int? selectedPage)
+        {
+            CurrentPageList.Clear();
+            CountRecords = TableList.Count;
+            
+
+            if (CountRecords % 10 == 0)
+            {
+                CountPage = CountRecords / 10;
+            }
+            else
+            {
+                CountPage = CountRecords / 10 + 1;
+            }
+
+            Boolean Ifupdate = true;
+
+            int max;
+            if (selectedPage.HasValue)
+            {
+                if (selectedPage >= 0 && selectedPage <= CountRecords)
+                {
+                    PageIndex = (int)selectedPage;
+                    max = PageIndex * 10 + 10 < CountRecords ? PageIndex * 10 + 10 : CountRecords;
+                    for (int i = PageIndex * 10; i < max; i++)
+                    {
+                        CurrentPageList.Add(TableList[i]);
+                    }
+                }
+            }
+            else
+            {
+                switch (direction)
+                {
+                    case 1: //left
+                        if (PageIndex > 0)
+                        {
+                            PageIndex--;
+                            max = PageIndex * 10 + 10 < CountRecords ? PageIndex * 10 + 10 : CountRecords;
+                            for (int i = PageIndex * 10; i < max; i++)
+                            {
+                                CurrentPageList.Add(TableList[i]);
+                            }
+                        }
+                        else
+                        {
+                            Ifupdate = false;
+                        }
+                            break;
+                    case 2: //right
+                        if (PageIndex < CountPage - 1)
+                        {
+                            PageIndex++;
+                            max = PageIndex * 10 + 10 < CountRecords ? PageIndex * 10 + 10 : CountRecords;
+                            for (int i = PageIndex * 10; i < max; i++)
+                            {
+                                CurrentPageList.Add(TableList[i]);
+                            }
+                        }
+                        else
+                        {
+                            Ifupdate = false; 
+                        } 
+                        break;
+                }
+                
+            }
+            if (Ifupdate)
+            {
+                PageListBox.Items.Clear();
+                for (int i = 1; i <= CountPage; i++)
+                {
+                    PageListBox.Items.Add(i);
+                }
+                PageListBox.SelectedIndex = PageIndex; // Выделяем текущую страницу
+
+                AgentListView.ItemsSource = CurrentPageList;
+                AgentListView.Items.Refresh();
+            }
+        }
         private void CBTypes_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateAgents();
@@ -97,6 +186,21 @@ namespace Glazki_saves
         private void TBSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             UpdateAgents();
+        }
+
+        private void LeftButton_Click(object sender, RoutedEventArgs e)
+        {
+            ChangePage(1, null);
+        }
+
+        private void RightButton_Click(object sender, RoutedEventArgs e)
+        {
+            ChangePage(2, null);
+        }
+
+        private void PageListBox_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+            ChangePage(0, Convert.ToInt32(PageListBox.SelectedItem.ToString()) - 1);
         }
     }
 }
