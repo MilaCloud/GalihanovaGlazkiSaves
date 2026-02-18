@@ -9,6 +9,81 @@
       Title="AgentsPage" FontFamily="Century Gothic">
 
     <Grid>
-        <Button Grid.Row="1" Content="Вперед" Click="Button_Click"></Button>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="10,10,10,10" Grid.ColumnSpan="2">
+            <TextBox Name="TBSearch" VerticalContentAlignment="Center" TextChanged="TBSearch_TextChanged" Width="330" Height="35" FontSize="20"></TextBox>
+
+            <ComboBox Name="CBSort" SelectionChanged="CBSort_SelectionChanged" Text="Сортировка" FontSize="15" Width="250" Height="35" Margin="10,0,0,0">
+                <TextBlock>Сортировка</TextBlock>
+                <TextBlock>Наименование по возрастанию</TextBlock>
+                <TextBlock>Наименование по убыванию</TextBlock>
+                <TextBlock>Скидка по возрастанию</TextBlock>
+                <TextBlock>Скидка по убыванию</TextBlock>
+                <TextBlock>Приоритет по возрастанию</TextBlock>
+                <TextBlock>Приоритет по убыванию</TextBlock>
+            </ComboBox>
+
+            <ComboBox Name="CBTypes" SelectionChanged="CBTypes_SelectionChanged" Text="Типы" FontSize="15" Width="100" Height="35" Margin="10,0,0,0">
+                <TextBlock>Все типы</TextBlock>
+                <TextBlock>МФО</TextBlock>
+                <TextBlock>ООО</TextBlock>
+                <TextBlock>ЗАО</TextBlock>
+                <TextBlock>МКК</TextBlock>
+                <TextBlock>ОАО</TextBlock>
+                <TextBlock>ПАО</TextBlock>
+            </ComboBox>
+        </StackPanel>
+
+        <ListView Name="AgentListView" Grid.Row="1">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Background="{Binding BackgroundColor}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150"></ColumnDefinition>
+                            <ColumnDefinition Width="800"></ColumnDefinition>
+                            <ColumnDefinition Width="auto"></ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="30"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Image Width="150"  Height="100" Stretch="Uniform"  Grid.RowSpan="4" Grid.Column="0" HorizontalAlignment="Center">
+                            <Image.Source>
+                                <Binding Path="LogoPath">
+                                    <Binding.TargetNullValue>
+                                        <ImageSource>
+                                            imgs/picture.png
+                                        </ImageSource>
+                                    </Binding.TargetNullValue>
+                                </Binding>
+                            </Image.Source>
+                        </Image>
+
+                        <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="1">
+                            <TextBlock Text="{Binding AgentTypeName, StringFormat= {}{0} |}" FontSize="20"></TextBlock>
+                            <TextBlock Text="{Binding Title, StringFormat= {} {0}}"  FontSize="20"></TextBlock>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Grid.Column="1" FontSize="15" Text="{Binding SalesForYear, StringFormat={}{0} продаж за год}"></TextBlock>
+                        <TextBlock Grid.Row="2" Grid.Column="1" FontSize="15" Text="{Binding Phone}"></TextBlock>
+                        <TextBlock Grid.Row="3" Grid.Column="1" FontSize="15" Text="{Binding Priority, StringFormat={}Приоритет: {0}}"></TextBlock>
+
+                        <TextBlock Grid.RowSpan="4" Grid.Column="2" FontSize="25" Text="{Binding Discount, StringFormat={}{0}%}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
+
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
     </Grid>
 </Page>
