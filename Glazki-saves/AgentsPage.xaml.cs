@@ -22,10 +22,10 @@ namespace Glazki_saves
     {
         int CountRecords;
         int CountPage;
-        int PageIndex = 0;
+        int currentPage = 0;
 
         List<Agent> CurrentPageList = new List<Agent>();
-        List<Agent> TableList;
+        List<Agent> AgentsList; //или TableList как в примере
         public AgentsPage()
         {
             InitializeComponent();
@@ -88,90 +88,35 @@ namespace Glazki_saves
             .ToList();
             
             AgentListView.ItemsSource = currentAgent;
-            TableList = currentAgent;
-            ChangePage(0, 0);
+            AgentsList = currentAgent;
+            ShowCurrentPage();
         }
 
-       
-        private void ChangePage(int direction, int? selectedPage)
+
+        private void ShowCurrentPage()
         {
-            CurrentPageList.Clear();
-            CountRecords = TableList.Count;
+            if (AgentsList == null) return;
             
+            var pageItems = AgentsList.Skip(currentPage * 10).Take(10).ToList(); 
+            //skip - пропускает записиси с предыдущей стр currentPage = 1: пропускает 10 записей 
+            //take - берет только 10 первых, то есть размер страницы
 
-            if (CountRecords % 10 == 0)
-            {
-                CountPage = CountRecords / 10;
-            }
-            else
-            {
-                CountPage = CountRecords / 10 + 1;
-            }
+            AgentListView.ItemsSource = pageItems; //отображение записей текущей стр
 
-            Boolean Ifupdate = true;
+            PageListBox.Items.Clear();
+            int totalPages = (AgentsList.Count + 10 - 1) / 10;  
 
-            int max;
-            if (selectedPage.HasValue)
-            {
-                if (selectedPage >= 0 && selectedPage <= CountRecords)
-                {
-                    PageIndex = (int)selectedPage;
-                    max = PageIndex * 10 + 10 < CountRecords ? PageIndex * 10 + 10 : CountRecords;
-                    for (int i = PageIndex * 10; i < max; i++)
-                    {
-                        CurrentPageList.Add(TableList[i]);
-                    }
-                }
-            }
-            else
-            {
-                switch (direction)
-                {
-                    case 1: //left
-                        if (PageIndex > 0)
-                        {
-                            PageIndex--;
-                            max = PageIndex * 10 + 10 < CountRecords ? PageIndex * 10 + 10 : CountRecords;
-                            for (int i = PageIndex * 10; i < max; i++)
-                            {
-                                CurrentPageList.Add(TableList[i]);
-                            }
-                        }
-                        else
-                        {
-                            Ifupdate = false;
-                        }
-                            break;
-                    case 2: //right
-                        if (PageIndex < CountPage - 1)
-                        {
-                            PageIndex++;
-                            max = PageIndex * 10 + 10 < CountRecords ? PageIndex * 10 + 10 : CountRecords;
-                            for (int i = PageIndex * 10; i < max; i++)
-                            {
-                                CurrentPageList.Add(TableList[i]);
-                            }
-                        }
-                        else
-                        {
-                            Ifupdate = false; 
-                        } 
-                        break;
-                }
-                
-            }
-            if (Ifupdate)
-            {
-                PageListBox.Items.Clear();
-                for (int i = 1; i <= CountPage; i++)
-                {
-                    PageListBox.Items.Add(i);
-                }
-                PageListBox.SelectedIndex = PageIndex; // Выделяем текущую страницу
+            if (totalPages == 0) totalPages = 1; //чтобы не было пустых списков, хотя б  1 стр нужна
 
-                AgentListView.ItemsSource = CurrentPageList;
-                AgentListView.Items.Refresh();
-            }
+            for (int i = 1; i <= totalPages; i++) PageListBox.Items.Add(i); //добавление номеров в лист бокс
+
+            PageListBox.SelectedIndex = currentPage;
+
+            //25 из 35 записей
+            //int lastRecord = Math.Min((currentPage + 1) * 10, AgentsList.Count); //номер последней записи на тек-й стр
+
+            //TBCount.Text = lastRecord.ToString();
+            //TBAllRecords.Text = " из " + allAgents.Count;
         }
         private void CBTypes_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -190,17 +135,30 @@ namespace Glazki_saves
 
         private void LeftButton_Click(object sender, RoutedEventArgs e)
         {
-            ChangePage(1, null);
+            if (currentPage > 0)
+            {
+                currentPage--;
+                ShowCurrentPage();
+            }
         }
 
         private void RightButton_Click(object sender, RoutedEventArgs e)
         {
-            ChangePage(2, null);
+            int totalPages = (AgentsList.Count + 10 - 1) / 10;      // (n + pageSize - 1) / pageSize
+            if (currentPage < totalPages - 1)
+            {
+                currentPage++;
+                ShowCurrentPage();
+            }
         }
 
         private void PageListBox_MouseUp(object sender, MouseButtonEventArgs e)
         {
-            ChangePage(0, Convert.ToInt32(PageListBox.SelectedItem.ToString()) - 1);
+            if (PageListBox.SelectedItem != null)
+            {
+                currentPage = (int)PageListBox.SelectedIndex;
+                ShowCurrentPage();
+            }
         }
     }
 }
