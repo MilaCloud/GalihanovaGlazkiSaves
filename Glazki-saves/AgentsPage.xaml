@@ -10,7 +10,8 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition/>
+            <ColumnDefinition Width="631*"/>
+            <ColumnDefinition Width="19*"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"/>
@@ -43,7 +44,15 @@
             </ComboBox>
         </StackPanel>
 
-        <ListView Name="AgentListView" Grid.Row="1">
+        <Button Name="AddButton" Content="Добавить агента" Click="AddButton_Click" Grid.Row="0" HorizontalAlignment="Right"></Button>
+
+        <ListView Name="AgentListView" Grid.Row="1" Grid.ColumnSpan="2">
+            <ListView.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Редактировать" Click="MenuItem_Click"/>
+                </ContextMenu>
+            </ListView.ContextMenu>
+           
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <Grid Background="{Binding BackgroundColor}">
@@ -54,6 +63,7 @@
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="30"/>
+                            <RowDefinition Height="*"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="*"/>
@@ -88,7 +98,7 @@
         </ListView>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="3">
-            
+
             <Button Content="&lt;" Name="LeftButton" Width="25" Height="30" Click="LeftButton_Click" ></Button>
             <ListBox FontSize="20" Name="PageListBox" MouseUp="PageListBox_MouseUp">
                 <ListBox.ItemsPanel>
@@ -99,6 +109,6 @@
             </ListBox>
             <Button Content="&gt;" Name="RightButton" Width="25" Height="30" Click="RightButton_Click" ></Button>
         </StackPanel>
-        
+
     </Grid>
 </Page>

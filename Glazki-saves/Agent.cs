@@ -42,9 +42,11 @@ namespace Glazki_saves
             get
             {
                 if (Logo == null) return null;
+                if (Logo.StartsWith("C:\\")) return Logo;
                 else return "/imgs" + Logo;
             }
         }
+
         public string Address { get; set; }
         public int Priority { get; set; }
         public string DirectorName { get; set; }

@@ -44,6 +44,7 @@
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.Xml" />
@@ -72,6 +73,9 @@
     </Compile>
     <Compile Include="AgentType.cs">
       <DependentUpon>GalihanovaModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="EditAgent.xaml.cs">
+      <DependentUpon>EditAgent.xaml</DependentUpon>
     </Compile>
     <Compile Include="GalihanovaModel.cs">
       <AutoGen>True</AutoGen>
@@ -109,6 +113,10 @@
       <DependentUpon>GalihanovaModel.tt</DependentUpon>
     </Compile>
     <Page Include="AgentsPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="EditAgent.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -20,9 +20,8 @@ namespace Glazki_saves
     /// </summary>
     public partial class AgentsPage : Page
     {
-        int CountRecords;
-        int CountPage;
         int currentPage = 0;
+        int totalPages = 0;
 
         List<Agent> CurrentPageList = new List<Agent>();
         List<Agent> AgentsList; //или TableList как в примере
@@ -34,9 +33,16 @@ namespace Glazki_saves
             CBSort.SelectedIndex = 0;
             CBTypes.SelectedIndex = 0;
             UpdateAgents();
+
+            this.Loaded += AgentsPage_Loaded;
         }
 
-       private void UpdateAgents()
+        private void AgentsPage_Loaded(object sender, RoutedEventArgs e)
+        {
+            // Обновляем данные при каждом отображении страницы
+            UpdateAgents();
+        }
+        private void UpdateAgents()
         {
             var currentAgent = GalihanovaEyesEntities.GetContext().Agent.ToList();
            
@@ -89,18 +95,35 @@ namespace Glazki_saves
             
             AgentListView.ItemsSource = currentAgent;
             AgentsList = currentAgent;
+
+            // Корректировка текущей страницы после удаления
+            totalPages = (AgentsList.Count + 10 - 1) / 10;
+            if (totalPages == 0) totalPages = 1;
+
+            // Если текущая страница больше не существует (например, после удаления последней записи на последней странице)
+            if (currentPage >= totalPages)
+            {
+                currentPage = Math.Max(0, totalPages - 1);
+            }
+
             ShowCurrentPage();
         }
 
+       public void RefreshAgents()
+        {
+            currentPage = 0; // Сброс на первую страницу
+            UpdateAgents();
+        }
 
         private void ShowCurrentPage()
         {
             if (AgentsList == null) return;
             
-            var pageItems = AgentsList.Skip(currentPage * 10).Take(10).ToList(); 
+            var pageItems = AgentsList.Skip(currentPage * 10).Take(10).ToList();
             //skip - пропускает записиси с предыдущей стр currentPage = 1: пропускает 10 записей 
             //take - берет только 10 первых, то есть размер страницы
 
+            AgentListView.ItemsSource = null;
             AgentListView.ItemsSource = pageItems; //отображение записей текущей стр
 
             PageListBox.Items.Clear();
@@ -159,6 +182,23 @@ namespace Glazki_saves
                 currentPage = (int)PageListBox.SelectedIndex;
                 ShowCurrentPage();
             }
+        }
+
+        private void MenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            Agent selectedAgent = AgentListView.SelectedItem as Agent;
+
+            if (selectedAgent != null)
+            {
+                EditAgent editPage = new EditAgent(selectedAgent);
+                NavigationService.Navigate(editPage);
+            }
+        }
+
+        private void AddButton_Click(object sender, RoutedEventArgs e)
+        {
+            EditAgent editPage = new EditAgent(null);
+            NavigationService.Navigate(editPage);
         }
     }
 }
